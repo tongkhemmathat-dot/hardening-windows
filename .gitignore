@@ -1,0 +1,24 @@
+# Files that may not be redistributed: download them (see README.md, section 1)
+**/LGPO.exe
+**/LGPO_30/
+**/Baseline Script/Templates/
+Windows Server 2025/Tools/Baseline Script/GPOs/
+Windows Server 2025/Tools/Baseline Script/*.PolicyRules
+# CIS Build Kit / CIS PDF text (CIS license)
+Windows Server 2022/Tools/Baseline Script/*.PolicyRules
+dev/source/
+*.pdf
+
+# internal notes
+HANDOFF.md
+
+# run output
+**/AuditReports/
+*.log
+__pycache__/
+*.pyc
+~$*
+
+# unmodified Microsoft baseline scripts (copy from the baseline zip, Scripts folder)
+Windows Server 2025/Tools/Baseline Script/Scripts/Baseline-ADImport.ps1
+Windows Server 2025/Tools/Baseline Script/Scripts/Tools/MapGuidsToGpoNames.ps1
