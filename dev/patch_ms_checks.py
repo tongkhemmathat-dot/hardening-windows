@@ -1,7 +1,7 @@
-"""Add the extra exception items (Automatic Updates, GP processing, SCHANNEL) to the WS2025
-AuditChecks.json. Safe to run again: rows it added before are replaced.
+"""Add the extra exception items (Automatic Updates, GP processing, SCHANNEL) to an MS-baseline
+AuditChecks.json (WS2025, WS2019). Safe to run again: rows it added before are replaced.
 
-usage: python dev/patch_2025_checks.py "Windows Server 2025/Tools/Baseline Script/Scripts/ConfigFiles/AuditChecks.json"
+usage: python dev/patch_ms_checks.py "Windows Server 2025/Tools/Baseline Script/Scripts/ConfigFiles/AuditChecks.json"
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

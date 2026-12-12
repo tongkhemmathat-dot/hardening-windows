@@ -1,0 +1,200 @@
+; ----------------------------------------------------------------------
+; LGPO-text file, used with LGPO.exe.
+;
+; Exception: do not manage Windows Firewall via the MS baseline.
+; Removes all Windows Firewall policy entries from local policy
+; (reverts them to "not configured").
+;
+
+Computer
+Software\Policies\Microsoft\WindowsFirewall
+*
+CLEAR
+
+; Exception: allow RDP drive redirection (copy files over RDP).
+; Reverts "Do not allow drive redirection" to "not configured".
+
+Computer
+Software\Policies\Microsoft\Windows NT\Terminal Services
+fDisableCdm
+DELETE
+
+; Exception: "Configure Automatic Updates" = Disabled.
+; Patching is done by the organization's own process.
+
+Computer
+Software\Policies\Microsoft\Windows\WindowsUpdate\AU
+NoAutoUpdate
+DWORD:1
+
+Computer
+Software\Policies\Microsoft\Windows\WindowsUpdate\AU
+AUOptions
+DELETE
+
+Computer
+Software\Policies\Microsoft\Windows\WindowsUpdate\AU
+ScheduledInstallDay
+DELETE
+
+Computer
+Software\Policies\Microsoft\Windows\WindowsUpdate\AU
+ScheduledInstallTime
+DELETE
+
+Computer
+Software\Policies\Microsoft\Windows\WindowsUpdate\AU
+ScheduledInstallEveryWeek
+DELETE
+
+; Exception: "Configure registry policy processing" = Not Configured.
+
+Computer
+Software\Policies\Microsoft\Windows\Group Policy\{35378EAC-683F-11D2-A89A-00C04FBBCFA2}
+NoBackgroundPolicy
+DELETE
+
+Computer
+Software\Policies\Microsoft\Windows\Group Policy\{35378EAC-683F-11D2-A89A-00C04FBBCFA2}
+NoGPOListChanges
+DELETE
+
+; Exception: "Turn off background refresh of Group Policy" = Not Configured (value absent).
+
+Computer
+Software\Microsoft\Windows\CurrentVersion\Policies\System
+DisableBkGndGroupPolicy
+DELETE
+
+; Exception: disable SSL 2.0/3.0 and TLS 1.0/1.1, keep TLS 1.2 (server) enabled.
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\SSL 2.0\Server
+Enabled
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\SSL 2.0\Server
+DisabledByDefault
+DWORD:1
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\SSL 2.0\Client
+Enabled
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\SSL 2.0\Client
+DisabledByDefault
+DWORD:1
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\SSL 3.0\Server
+Enabled
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\SSL 3.0\Server
+DisabledByDefault
+DWORD:1
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\SSL 3.0\Client
+Enabled
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\SSL 3.0\Client
+DisabledByDefault
+DWORD:1
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.0\Server
+Enabled
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.0\Server
+DisabledByDefault
+DWORD:1
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.0\Client
+Enabled
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.0\Client
+DisabledByDefault
+DWORD:1
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.1\Server
+Enabled
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.1\Server
+DisabledByDefault
+DWORD:1
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.1\Client
+Enabled
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.1\Client
+DisabledByDefault
+DWORD:1
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.2\Server
+Enabled
+DWORD:1
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.2\Server
+DisabledByDefault
+DWORD:0
+
+; Exception: disable NULL, DES and RC4 ciphers; AES 256 enabled.
+; Key names are the SCHANNEL names ("RC4 40/128" is one key, "/" is part of the name).
+; AES 128 is left at the Windows default (enabled).
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\NULL
+Enabled
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\DES 56/56
+Enabled
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC4 40/128
+Enabled
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC4 56/128
+Enabled
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC4 64/128
+Enabled
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC4 128/128
+Enabled
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\AES 256/256
+Enabled
+DWORD:1
+
+; ----------------------------------------------------------------------

@@ -4,6 +4,7 @@ Script PowerShell สำหรับตั้งค่า Security Baseline ล�
 
 | Folder | ใช้กับ | Baseline |
 |---|---|---|
+| `Windows Server 2019/Tools` | Windows Server 2019 (build 17763) | Microsoft Security Baseline Windows 10 v1809 and Windows Server 2019 |
 | `Windows Server 2022/Tools` | Windows Server 2022 (build 20348) | CIS Microsoft Windows Server 2022 Benchmark v3.0.0 Level 1 |
 | `Windows Server 2025/Tools` | Windows Server 2025 (build 26100) | Microsoft Security Baseline Windows Server 2025 v2602 |
 
@@ -17,16 +18,17 @@ Script PowerShell สำหรับตั้งค่า Security Baseline ล�
 
 | ไฟล์ | ที่มา | วางที่ |
 |---|---|---|
-| `LGPO.exe` (ทั้งสองชุด) | `LGPO.zip` จาก [Microsoft Security Compliance Toolkit](https://www.microsoft.com/download/details.aspx?id=55319) | `Scripts\Tools\` |
-| `Templates` (ทั้งสองชุด) | โฟลเดอร์ `Templates` ใน `Windows Server 2025 Security Baseline.zip` (SCT) | `Templates\` (`*.admx` และ `en-US\*.adml`) |
+| `LGPO.exe` (ทุกชุด) | `LGPO.zip` จาก [Microsoft Security Compliance Toolkit](https://www.microsoft.com/download/details.aspx?id=55319) | `Scripts\Tools\` |
+| `Templates` (ทุกชุด) | โฟลเดอร์ `Templates` ใน baseline zip ของรุ่นนั้น (SCT) ชุด 2022 ใช้ของ `Windows Server 2025 Security Baseline.zip` | `Templates\` (`*.admx` และ `en-US\*.adml`) |
 | `GPOs` (ชุด 2025) | โฟลเดอร์ `GPOs` ใน `Windows Server 2025 Security Baseline.zip` เวอร์ชัน v2602 | `GPOs\` |
-| `MapGuidsToGpoNames.ps1` (ชุด 2025) | `Scripts\Tools` ใน baseline zip เดียวกัน | `Scripts\Tools\` |
+| `GPOs` (ชุด 2019) | โฟลเดอร์ `GPOs` ใน `Windows 10 Version 1809 and Windows Server 2019 Security Baseline.zip` | `GPOs\` |
+| `MapGuidsToGpoNames.ps1` (ชุด 2019 และ 2025) | `Scripts\Tools` ใน `Windows Server 2025 Security Baseline.zip` (ชุด 2019 ต้องใช้ตัวนี้ ตัวเก่าใน zip ของ 2019 ใช้กับ script นี้ไม่ได้) | `Scripts\Tools\` |
 | CIS PolicyRules (ชุด 2022) | CIS Build Kit Windows Server 2022 v3.0.0 Level 1 (สมาชิก CIS SecureSuite) ตั้งชื่อเป็น `20240625 Windows Server 2022 v3 L1.PolicyRules` | `.\` |
 
 ## 2. วิธีรัน (PowerShell แบบ Run as administrator)
 
 ```powershell
-cd "<path>\Windows Server 2025\Tools\Baseline Script\Scripts"   # หรือ Windows Server 2022
+cd "<path>\Windows Server 2025\Tools\Baseline Script\Scripts"   # หรือ Windows Server 2019 / 2022
 Set-ExecutionPolicy -Scope Process Bypass -Force
 Get-ChildItem .. -Recurse | Unblock-File
 
@@ -61,7 +63,7 @@ Restart-Computer
 
 ## 3. ข้อยกเว้น (`Apply-Exceptions.ps1`)
 
-ค่าอยู่ใน `Scripts\ConfigFiles\DeltaForExceptions.*` (ทั้งสองชุดเหมือนกัน) แก้ได้ตามนโยบายขององค์กร
+ค่าอยู่ใน `Scripts\ConfigFiles\DeltaForExceptions.*` (ทุกชุดเหมือนกัน) แก้ได้ตามนโยบายขององค์กร
 
 - ไม่จัดการ Windows Firewall
 - Deny network logon / Deny RDP logon เหลือแค่ Guests (local account login ได้)
@@ -80,6 +82,7 @@ Restart-Computer
 ไม่ต้องใช้บนเครื่องเป้าหมาย
 
 - `gen_cis_checks.py` สร้าง `AuditChecks.json` และ `CIS-WS2022-L1.audit.csv` ของชุด 2022 จาก CIS PolicyRules และข้อความจาก CIS PDF
-- `patch_2025_checks.py` เพิ่มรายการตรวจของข้อยกเว้นเข้า `AuditChecks.json` ของชุด 2025
-- `extra_checks.py` รายการตรวจที่ใช้ร่วมกันทั้งสองชุด
+- `gen_ms_checks.py` สร้าง `AuditChecks.json` ของชุด 2019 จาก GPO backup และไฟล์ Excel ของ Microsoft baseline
+- `patch_ms_checks.py` เพิ่มรายการตรวจของข้อยกเว้นเพิ่มเติมเข้า `AuditChecks.json` ของชุด MS baseline (2019, 2025)
+- `extra_checks.py` รายการตรวจที่ใช้ร่วมกันทุกชุด
 - `build_manual_2022.py` สร้างคู่มือ 2022 จาก template `.docx` (ไม่ได้รวม template ไว้)

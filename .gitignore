@@ -2,7 +2,7 @@
 **/LGPO.exe
 **/LGPO_30/
 **/Baseline Script/Templates/
-Windows Server 2025/Tools/Baseline Script/GPOs/
+**/Baseline Script/GPOs/
 Windows Server 2025/Tools/Baseline Script/*.PolicyRules
 # CIS Build Kit / CIS PDF text (CIS license)
 Windows Server 2022/Tools/Baseline Script/*.PolicyRules
@@ -20,5 +20,5 @@ __pycache__/
 ~$*
 
 # unmodified Microsoft baseline scripts (copy from the baseline zip, Scripts folder)
-Windows Server 2025/Tools/Baseline Script/Scripts/Baseline-ADImport.ps1
-Windows Server 2025/Tools/Baseline Script/Scripts/Tools/MapGuidsToGpoNames.ps1
+**/Scripts/Baseline-ADImport.ps1
+**/Scripts/Tools/MapGuidsToGpoNames.ps1
