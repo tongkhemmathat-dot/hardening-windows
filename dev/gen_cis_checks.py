@@ -126,7 +126,7 @@ PRIV = {
     'SeTakeOwnershipPrivilege': 'Take ownership of files or other objects',
 }
 SIDN = {
-    'S-1-5-32-544': 'Administrators', 'S-1-5-32-546': 'Guests', 'S-1-5-32-555': 'Remote Desktop Users',
+    'S-1-5-32-544': 'Administrators', 'S-1-5-32-545': 'Users', 'S-1-5-32-546': 'Guests', 'S-1-5-32-555': 'Remote Desktop Users',
     'S-1-5-11': 'Authenticated Users', 'S-1-5-19': 'LOCAL SERVICE', 'S-1-5-20': 'NETWORK SERVICE',
     'S-1-5-6': 'SERVICE', 'S-1-5-113': 'Local account', 'S-1-5-114': 'Local account and member of Administrators group',
     'S-1-5-90-0': 'Window Manager\\Window Manager Group',
@@ -145,6 +145,10 @@ exc_rename = ('NewAdministratorName', 'NewGuestName')
 exc_priv = {
     'SeDenyNetworkLogonRight': EXC + ' ให้ local account login ได้ (CIS = Guests, Local account and member of Administrators group)',
     'SeDenyRemoteInteractiveLogonRight': EXC + ' ให้ local account login ได้ (CIS = Guests, Local account)',
+    'SeTimeZonePrivilege': EXC + ' ให้เปลี่ยน time zone จากหน้า Settings ได้ (CIS = Administrators, LOCAL SERVICE)',
+}
+exc_priv_sids = {  # default: Guests only
+    'SeTimeZonePrivilege': ['S-1-5-19', 'S-1-5-32-544', 'S-1-5-32-545'],
 }
 
 def lookup(key, vn):
@@ -206,7 +210,7 @@ for e in root.iter('SecurityTemplate'):
         sids = [s.strip().lstrip('*') for s in v.split(',') if s.strip()]
         note = ''
         if k in exc_priv:
-            sids = ['S-1-5-32-546']; note = exc_priv[k]
+            sids = exc_priv_sids.get(k, ['S-1-5-32-546']); note = exc_priv[k]
         disp = ', '.join(SIDN.get(s, s) for s in sids) or 'No One (blank)'
         rid, title = rec_for(r, name)
         add(rid or nid(), 'User Rights Assignment', 'Local Policies\\User Rights Assignment', title, disp, note,

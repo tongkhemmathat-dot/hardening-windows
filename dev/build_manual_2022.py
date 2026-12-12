@@ -62,6 +62,7 @@ content = [
  ('N', '4.0.9.1 Configure Automatic Updates = Disabled (NoAutoUpdate = 1 และลบค่า AUOptions และตารางเวลาติดตั้ง; CIS 18.10.92.2.1 ตั้ง Enabled) Windows จะไม่ดาวน์โหลดและติดตั้ง Update เอง การ Patch ต้องทำตามกระบวนการขององค์กร'),
  ('N', '4.0.9.2 Configure registry policy processing = Not Configured (ลบค่า NoBackgroundPolicy และ NoGPOListChanges; CIS 18.9.19.2-3) และ Turn off background refresh of Group Policy = Not Configured (ไม่มีค่า DisableBkGndGroupPolicy)'),
  ('N', '4.0.9.3 SCHANNEL (HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL): ปิด SSL 2.0, SSL 3.0, TLS 1.0 และ TLS 1.1 ทั้ง Server และ Client (Enabled = 0, DisabledByDefault = 1) เปิด TLS 1.2 ฝั่ง Server (Enabled = 1, DisabledByDefault = 0) ปิด Cipher NULL, DES 56/56, RC4 40/128, RC4 56/128, RC4 64/128 และ RC4 128/128 (Enabled = 0) และเปิด AES 256/256 (Enabled = 1) ชื่อ Key ใช้ชื่อมาตรฐานของ Windows เช่น "RC4 40/128" เป็น Key เดียว AES 128/128 คงค่าเริ่มต้นของ Windows (เปิด)'),
+ ('N', '4.0.10 สิทธิ์ Change the time zone: CIS ข้อ 2.2.13 ให้เฉพาะ Administrators และ LOCAL SERVICE ทำให้หน้า Settings ซึ่งไม่ได้รันแบบ Elevated เปลี่ยน Time zone ไม่ได้ Script จึงเพิ่มกลุ่ม Users (ค่าเดิมของ Windows) ส่วน Change the system time ยังเป็นของ Administrators และ LOCAL SERVICE ตาม CIS'),
   ('H2', '4.1 ข้อความแจ้งเตือนก่อน Logon (Interactive logon message) ตั้งโดย Script แล้ว หรือตั้งเองดังนี้'),
  ('N', '4.1.1 เปิด Run แล้วพิมพ์ gpedit.msc'),
  ('N', '4.1.2 ไปที่ Computer Configuration\\Policies\\Windows Settings\\Security Settings\\Local Policies\\Security Options\\'),

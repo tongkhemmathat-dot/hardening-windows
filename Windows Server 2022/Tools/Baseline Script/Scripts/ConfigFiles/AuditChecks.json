@@ -273,14 +273,15 @@
    "section": "User Rights Assignment",
    "sub": "Local Policies\\User Rights Assignment",
    "name": "(L1) Ensure 'Change the time zone' is set to 'Administrators, LOCAL SERVICE'",
-   "expected": "LOCAL SERVICE, Administrators",
-   "note": "",
+   "expected": "LOCAL SERVICE, Administrators, Users",
+   "note": "ข้อยกเว้น: Scripts\\Apply-Exceptions.ps1 ให้เปลี่ยน time zone จากหน้า Settings ได้ (CIS = Administrators, LOCAL SERVICE)",
    "c": {
     "t": "priv",
     "key": "SeTimeZonePrivilege",
     "exp": [
      "S-1-5-19",
-     "S-1-5-32-544"
+     "S-1-5-32-544",
+     "S-1-5-32-545"
     ]
    }
   },

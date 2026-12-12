@@ -45,6 +45,7 @@
 
 ข้อควรรู้
 - ชื่อบัญชี Administrator / Guest คงเดิม (ข้อยกเว้น ไม่ใช้ค่า CISADMIN / CISGUEST ของ CIS)
+- เปลี่ยน time zone จากหน้า Settings ได้ (ข้อยกเว้น: สิทธิ์ Change the time zone เพิ่มกลุ่ม Users)
 - ใส่รหัสผ่านผิด 5 ครั้ง บัญชีจะถูกล็อก 30 นาที รวมถึงบัญชี Administrator ด้วย
 - ปิด Automatic Updates: Windows จะไม่ติดตั้ง Update เอง ต้อง Patch ตามกระบวนการขององค์กร
 - ปิด SSL 2.0/3.0, TLS 1.0/1.1 และ Cipher NULL/DES/RC4 (มีผลหลัง restart) ระบบรุ่นเก่าที่ยังใช้ TLS 1.0/1.1 อาจเชื่อมต่อไม่ได้

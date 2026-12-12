@@ -82,6 +82,7 @@ Restart-Computer
 - ปิด Configure Automatic Updates, GP registry processing / background refresh = Not Configured
 - SCHANNEL: ปิด SSL 2.0/3.0, TLS 1.0/1.1 และ cipher NULL/DES/RC4, เปิด TLS 1.2 และ AES 256
 - ชุด 2022: ไม่เปลี่ยนชื่อบัญชี Administrator / Guest (CIS ตั้งเป็น CISADMIN / CISGUEST)
+- ชุด 2022: สิทธิ์ Change the time zone เพิ่มกลุ่ม Users (CIS ให้เฉพาะ Administrators, LOCAL SERVICE ทำให้เปลี่ยน time zone จากหน้า Settings ไม่ได้)
 
 รายละเอียดและผลกระทบอยู่ในคู่มือ `.docx` ของแต่ละชุด
 

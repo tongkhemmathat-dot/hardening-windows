@@ -12,6 +12,8 @@ Run AFTER Baseline-LocalInstall.ps1 -WSMember (or -WSNonDomainJoined).
  4. Passwords never expire (Maximum password age = -1) and account lockout: duration 30 min, reset counter 30 min.
  5. RDP drive redirection allowed (fDisableCdm reverted to not configured).
  6. Advanced audit: Audit Kernel Object = Success and Failure.
+ 7. Change the time zone: Administrators, LOCAL SERVICE and Users (CIS: Administrators, LOCAL SERVICE),
+    so the time zone can be changed from Settings.
 Requires LGPO.exe in .\Tools or in PATH. Run from an elevated PowerShell.
 Not supported on a domain controller (use a GPO there).
 #>
