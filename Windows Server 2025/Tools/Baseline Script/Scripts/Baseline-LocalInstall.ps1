@@ -92,7 +92,19 @@ if (-not $SkipOSCheck -and ([int]$osInfo.BuildNumber -ne 26100 -or $osInfo.Produ
     return
 }
 
-$GpoMap = .\Tools\MapGuidsToGpoNames.ps1 ..\GPOs
+# Map GPO display name -> backup folder GUID (reads GPOs\{GUID}\Backup.xml; no extra script needed)
+function Get-GpoNameMap([string]$GpoRoot) {
+    $map = @{}
+    foreach ($d in (Get-ChildItem -LiteralPath $GpoRoot -Directory)) {
+        $bx = Join-Path $d.FullName 'Backup.xml'
+        if (-not (Test-Path -LiteralPath $bx)) { continue }
+        $dn = ([xml](Get-Content -LiteralPath $bx -Raw)).GroupPolicyBackupScheme.GroupPolicyObject.GroupPolicyCoreSettings.DisplayName
+        if ($dn -isnot [string]) { $dn = $dn.InnerText }
+        if ($dn) { $map[$dn.Trim()] = $d.Name }
+    }
+    return $map
+}
+$GpoMap = Get-GpoNameMap (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) '..\GPOs')
 
 $bMissingGPO = $false
 

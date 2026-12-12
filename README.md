@@ -22,7 +22,6 @@ Script PowerShell สำหรับตั้งค่า Security Baseline ล�
 | `Templates` (ทุกชุด) | โฟลเดอร์ `Templates` ใน baseline zip ของรุ่นนั้น (SCT) ชุด 2022 ใช้ของ `Windows Server 2025 Security Baseline.zip` | `Templates\` (`*.admx` และ `en-US\*.adml`) |
 | `GPOs` (ชุด 2025) | โฟลเดอร์ `GPOs` ใน `Windows Server 2025 Security Baseline.zip` เวอร์ชัน v2602 | `GPOs\` |
 | `GPOs` (ชุด 2019) | โฟลเดอร์ `GPOs` ใน `Windows 10 Version 1809 and Windows Server 2019 Security Baseline.zip` | `GPOs\` |
-| `MapGuidsToGpoNames.ps1` (ชุด 2019 และ 2025) | `Scripts\Tools` ใน `Windows Server 2025 Security Baseline.zip` (ชุด 2019 ต้องใช้ตัวนี้ ตัวเก่าใน zip ของ 2019 ใช้กับ script นี้ไม่ได้) | `Scripts\Tools\` |
 | CIS PolicyRules (ชุด 2022) | CIS Build Kit Windows Server 2022 v3.0.0 Level 1 (สมาชิก CIS SecureSuite) ตั้งชื่อเป็น `20240625 Windows Server 2022 v3 L1.PolicyRules` | `.\` |
 
 ## 2. วิธีรัน (PowerShell แบบ Run as administrator)
