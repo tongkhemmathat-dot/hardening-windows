@@ -29,6 +29,10 @@ Non-domain-joined server (also reverses the local-account restrictions for remot
 .PARAMETER SkipOSCheck
 Run even if the OS is not Windows Server 2022 (not recommended; for testing only).
 
+.PARAMETER Force
+Run -WSMember even though this machine is not joined to a domain (not recommended: local accounts,
+including Administrator, are then denied RDP and network logon).
+
 .EXAMPLE
 .\Baseline-LocalInstall.ps1 -WSMember
 .\Apply-Exceptions.ps1
@@ -44,7 +48,10 @@ param(
     $WSNonDomainJoined,
 
     [switch]
-    $SkipOSCheck
+    $SkipOSCheck,
+
+    [switch]
+    $Force
 )
 
 $PolicyRules   = '..\20240625 Windows Server 2022 v3 L1.PolicyRules'
@@ -66,6 +73,19 @@ if (-not $SkipOSCheck -and ([int]$os.BuildNumber -ne $ExpectedBuild -or $os.Prod
 {
     Write-Error ("This tool is for {0} (build {1}). This machine is '{2}' build {3}. Use the tool of the matching Windows version. Exiting." -f $ExpectedOS, $ExpectedBuild, $os.Caption, $os.BuildNumber)
     return
+}
+
+### The domain mode must match the machine. -WSMember on a workgroup server denies RDP and network logon
+### to every local account, including Administrator, so nobody can log on remotely.
+$partOfDomain = [bool](Get-WmiObject Win32_ComputerSystem).PartOfDomain
+if ($WSMember -and -not $partOfDomain -and -not $Force)
+{
+    Write-Error "This machine is not joined to a domain. -WSMember denies RDP and network logon to all local accounts (including Administrator). Use -WSNonDomainJoined, or add -Force if that is really intended. Exiting."
+    return
+}
+if ($WSNonDomainJoined -and $partOfDomain)
+{
+    Write-Warning "This machine is joined to a domain; -WSMember is the usual choice. Continuing with -WSNonDomainJoined."
 }
 
 if ($WSMember) { $baselineLabel = "Windows Server 2022 - domain-joined - CIS Microsoft Windows Server 2022 Benchmark v3.0.0 Level 1" }

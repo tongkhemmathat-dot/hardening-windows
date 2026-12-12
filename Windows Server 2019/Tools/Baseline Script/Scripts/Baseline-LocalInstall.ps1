@@ -42,6 +42,10 @@ Installs security configuration baseline for Windows Server, domain controller
 Run even if the OS is not Windows Server 2019 (not recommended; for testing only).
 This tool is for Windows Server 2019 (build 17763). Use the tool of the matching version on other Windows Server versions.
 
+.PARAMETER Force
+Run -WSMember even though this machine is not joined to a domain (not recommended: local accounts,
+including Administrator, are then denied RDP and network logon).
+
 #>
 
 param(
@@ -66,7 +70,10 @@ param(
     $WSDomainController,
 
     [switch]
-    $SkipOSCheck
+    $SkipOSCheck,
+
+    [switch]
+    $Force
 )
 
 <#
@@ -90,6 +97,19 @@ if (-not $SkipOSCheck -and ([int]$osInfo.BuildNumber -ne 17763 -or $osInfo.Produ
 {
     Write-Error ("This tool is for Windows Server 2019 (build 17763). This machine is '{0}' build {1}. Use the tool of the matching Windows version. Exiting." -f $osInfo.Caption, $osInfo.BuildNumber)
     return
+}
+
+### The domain mode must match the machine. -WSMember on a workgroup server denies RDP and network logon
+### to every local account, including Administrator, so nobody can log on remotely.
+$partOfDomain = [bool](Get-WmiObject Win32_ComputerSystem).PartOfDomain
+if ($WSMember -and -not $partOfDomain -and -not $Force)
+{
+    Write-Error "This machine is not joined to a domain. -WSMember denies RDP and network logon to all local accounts (including Administrator). Use -WSNonDomainJoined, or add -Force if that is really intended. Exiting."
+    return
+}
+if ($WSNonDomainJoined -and $partOfDomain)
+{
+    Write-Warning "This machine is joined to a domain; -WSMember is the usual choice. Continuing with -WSNonDomainJoined."
 }
 
 # Map GPO display name -> backup folder GUID (reads GPOs\{GUID}\Backup.xml; no extra script needed)

@@ -26,6 +26,13 @@ Script PowerShell สำหรับตั้งค่า Security Baseline ล�
 
 ## 2. วิธีรัน (PowerShell แบบ Run as administrator)
 
+ก่อนรัน
+- ใช้โฟลเดอร์ให้ตรงกับ Windows ของเครื่อง (ดูด้วย `winver`) ชุด 2022 ห้ามรันบน 2025 และกลับกัน ทุกสคริปต์ที่แก้ค่าจะหยุดเองถ้า build ไม่ตรง
+- `-WSMember` ใช้กับเครื่องที่ join domain เท่านั้น บนเครื่องที่ไม่ join จะทำให้บัญชี local ทุกบัญชี (รวม Administrator) RDP ไม่ได้ สคริปต์จะหยุดเองถ้าเลือกผิด
+- ถ้าขึ้น `LGPO.exe not found` หรือ `PolicyRules not found` แปลว่ายังไม่ได้วางไฟล์ตามข้อ 1
+- ทำ snapshot ของ VM หรือเตรียมช่องทาง console ไว้ก่อนเสมอ
+
+
 ```powershell
 cd "<path>\Windows Server 2025\Tools\Baseline Script\Scripts"   # หรือ Windows Server 2019 / 2022
 Set-ExecutionPolicy -Scope Process Bypass -Force

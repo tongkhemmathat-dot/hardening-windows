@@ -14,6 +14,15 @@ Run AFTER Baseline-LocalInstall.ps1 -WSMember (or -WSNonDomainJoined).
 Requires LGPO.exe in .\Tools or in PATH. Run from an elevated PowerShell.
 Not supported on a domain controller (use a GPO there).
 #>
+param([switch]$SkipOSCheck)
+
+# This tool is for Windows Server 2019 (build 17763) only.
+$os = Get-WmiObject Win32_OperatingSystem
+if (-not $SkipOSCheck -and ([int]$os.BuildNumber -ne 17763 -or [int]$os.ProductType -ne 3)) {
+    Write-Error ("This tool is for Windows Server 2019 (build 17763, member or stand-alone server). This machine is '{0}' build {1}. Use the tool of the matching Windows version. Exiting." -f $os.Caption, $os.BuildNumber)
+    return
+}
+
 $rootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 if ($null -eq (Get-Command LGPO.exe -ErrorAction Ignore)) {
     if (Test-Path "$rootDir\Tools\LGPO.exe") { $env:Path = "$rootDir\Tools;" + $env:Path }
