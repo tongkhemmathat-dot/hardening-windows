@@ -4,6 +4,7 @@ Script PowerShell สำหรับตั้งค่า Security Baseline ล�
 
 | Folder | ใช้กับ | Baseline |
 |---|---|---|
+| `Windows Server 2016/Tools` | Windows Server 2016 (build 14393) | Microsoft Security Baseline Windows 10 v1607 and Windows Server 2016 |
 | `Windows Server 2019/Tools` | Windows Server 2019 (build 17763) | Microsoft Security Baseline Windows 10 v1809 and Windows Server 2019 |
 | `Windows Server 2022/Tools` | Windows Server 2022 (build 20348) | CIS Microsoft Windows Server 2022 Benchmark v3.0.0 Level 1 |
 | `Windows Server 2025/Tools` | Windows Server 2025 (build 26100) | Microsoft Security Baseline Windows Server 2025 v2602 |
@@ -19,22 +20,23 @@ Script PowerShell สำหรับตั้งค่า Security Baseline ล�
 | ไฟล์ | ที่มา | วางที่ |
 |---|---|---|
 | `LGPO.exe` (ทุกชุด) | `LGPO.zip` จาก [Microsoft Security Compliance Toolkit](https://www.microsoft.com/download/details.aspx?id=55319) | `Scripts\Tools\` |
-| `Templates` (ทุกชุด) | โฟลเดอร์ `Templates` ใน baseline zip ของรุ่นนั้น (SCT) ชุด 2022 ใช้ของ `Windows Server 2025 Security Baseline.zip` | `Templates\` (`*.admx` และ `en-US\*.adml`) |
+| `Templates` (ทุกชุด) | โฟลเดอร์ `Templates` ใน baseline zip ของรุ่นนั้น (SCT) ชุด 2022 ใช้ของ `Windows Server 2025 Security Baseline.zip` ชุด 2016 วางไฟล์ `.adml` ไว้ข้าง `.admx` ตามที่อยู่ใน zip ได้เลย | `Templates\` (`*.admx` และ `en-US\*.adml`) |
 | `GPOs` (ชุด 2025) | โฟลเดอร์ `GPOs` ใน `Windows Server 2025 Security Baseline.zip` เวอร์ชัน v2602 | `GPOs\` |
+| `GPOs` (ชุด 2016) | โฟลเดอร์ `GPOs` ใน `Windows 10 Version 1607 and Windows Server 2016 Security Baseline.zip` | `GPOs\` |
 | `GPOs` (ชุด 2019) | โฟลเดอร์ `GPOs` ใน `Windows 10 Version 1809 and Windows Server 2019 Security Baseline.zip` | `GPOs\` |
 | CIS PolicyRules (ชุด 2022) | CIS Build Kit Windows Server 2022 v3.0.0 Level 1 (สมาชิก CIS SecureSuite) ตั้งชื่อเป็น `20240625 Windows Server 2022 v3 L1.PolicyRules` | `.\` |
 
 ## 2. วิธีรัน (PowerShell แบบ Run as administrator)
 
 ก่อนรัน
-- ใช้โฟลเดอร์ให้ตรงกับ Windows ของเครื่อง (ดูด้วย `winver`) ชุด 2022 ห้ามรันบน 2025 และกลับกัน ทุกสคริปต์ที่แก้ค่าจะหยุดเองถ้า build ไม่ตรง
+- ใช้โฟลเดอร์ให้ตรงกับ Windows ของเครื่อง (ดูด้วย `winver`) ชุดของรุ่นหนึ่งห้ามรันบนรุ่นอื่น (2016 = 14393, 2019 = 17763, 2022 = 20348, 2025 = 26100) ทุกสคริปต์ที่แก้ค่าจะหยุดเองถ้า build ไม่ตรง
 - `-WSMember` ใช้กับเครื่องที่ join domain เท่านั้น บนเครื่องที่ไม่ join จะทำให้บัญชี local ทุกบัญชี (รวม Administrator) RDP ไม่ได้ สคริปต์จะหยุดเองถ้าเลือกผิด
 - ถ้าขึ้น `LGPO.exe not found` หรือ `PolicyRules not found` แปลว่ายังไม่ได้วางไฟล์ตามข้อ 1
 - ทำ snapshot ของ VM หรือเตรียมช่องทาง console ไว้ก่อนเสมอ
 
 
 ```powershell
-cd "<path>\Windows Server 2025\Tools\Baseline Script\Scripts"   # หรือ Windows Server 2019 / 2022
+cd "<path>\Windows Server 2025\Tools\Baseline Script\Scripts"   # หรือ Windows Server 2016 / 2019 / 2022
 Set-ExecutionPolicy -Scope Process Bypass -Force
 Get-ChildItem .. -Recurse | Unblock-File
 
@@ -88,7 +90,7 @@ Restart-Computer
 ไม่ต้องใช้บนเครื่องเป้าหมาย
 
 - `gen_cis_checks.py` สร้าง `AuditChecks.json` และ `CIS-WS2022-L1.audit.csv` ของชุด 2022 จาก CIS PolicyRules และข้อความจาก CIS PDF
-- `gen_ms_checks.py` สร้าง `AuditChecks.json` ของชุด 2019 จาก GPO backup และไฟล์ Excel ของ Microsoft baseline
-- `patch_ms_checks.py` เพิ่มรายการตรวจของข้อยกเว้นเพิ่มเติมเข้า `AuditChecks.json` ของชุด MS baseline (2019, 2025)
+- `gen_ms_checks.py` สร้าง `AuditChecks.json` ของชุด 2016 และ 2019 จาก GPO backup และไฟล์ Excel ของ Microsoft baseline
+- `patch_ms_checks.py` เพิ่มรายการตรวจของข้อยกเว้นเพิ่มเติมเข้า `AuditChecks.json` ของชุด MS baseline (2016, 2019, 2025)
 - `extra_checks.py` รายการตรวจที่ใช้ร่วมกันทุกชุด
 - `build_manual_2022.py` สร้างคู่มือ 2022 จาก template `.docx` (ไม่ได้รวม template ไว้)

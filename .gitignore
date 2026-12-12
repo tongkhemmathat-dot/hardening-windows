@@ -22,3 +22,4 @@ __pycache__/
 # unmodified Microsoft baseline scripts (copy from the baseline zip, Scripts folder)
 **/Scripts/Baseline-ADImport.ps1
 **/Scripts/Tools/MapGuidsToGpoNames.ps1
+*.zip

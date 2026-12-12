@@ -1,7 +1,7 @@
 """Build AuditChecks.json for a Microsoft Security Baseline tool (used for Windows Server 2019) from the
 GPO backups of the baseline zip, then apply the same exceptions as the Windows Server 2025 tool.
 
-usage: python dev/gen_ms_checks.py <GPOs dir> <baseline.xlsx> <LGPO.exe> <ref AuditChecks.json (WS2025)> <out.json> <label>
+usage: python dev/gen_ms_checks.py <GPOs dir> <baseline.xlsx> <LGPO.exe> <ref AuditChecks.json (WS2025)> <out.json> <label> [2019|2016]
   GPOs dir      GPOs folder of the Microsoft baseline zip
   baseline.xlsx Documentation\\MS Security Baseline ... .xlsx of the same zip (policy names)
   ref json      WS2025 AuditChecks.json: its exception rows (Note column) are copied
@@ -11,16 +11,28 @@ import json, os, re, subprocess, sys, xml.etree.ElementTree as ET
 import openpyxl
 
 gpo_root, xlsx, lgpo, ref_json, out_json, label = sys.argv[1:7]
+profile = sys.argv[7] if len(sys.argv) > 7 else '2019'
 lgpo = os.path.abspath(lgpo)
 
-MEMBER_GPOS = [  # (GPO display name, report section)
+MEMBER_GPOS = {  # (GPO display name, report section)
+ '2019': [
     ('MSFT Windows 10 1809 and Server 2019 - Domain Security', None),
     ('MSFT Windows Server 2019 - Member Server', None),
     ('MSFT Windows 10 1809 and Server 2019 - Defender Antivirus', 'Microsoft Defender Antivirus'),
     ('MSFT Windows 10 1809 and Server 2019 Member Server - Credential Guard', 'Virtualization Based Security / Credential Guard'),
     ('MSFT Internet Explorer 11 - Computer', 'Internet Explorer 11'),
     ('MSFT Internet Explorer 11 - User', 'Internet Explorer 11'),
-]
+ ],
+ '2016': [
+    ('SCM Windows 10 and Server 2016 - Domain Security', None),
+    ('SCM Windows Server 2016 - Member Server Baseline - Computer', None),
+    ('SCM Windows Server 2016 - Member Server Baseline - User', None),
+    ('SCM Windows 10 and Server 2016 - Defender', 'Microsoft Defender Antivirus'),
+    ('SCM Windows 10 and Server 2016 - Credential Guard', 'Virtualization Based Security / Credential Guard'),
+    ('SCM Internet Explorer 11 - Computer', 'Internet Explorer 11'),
+    ('SCM Internet Explorer 11 - User', 'Internet Explorer 11'),
+ ],
+}[profile]
 SECTIONS = ['Security Settings', 'Security Options', 'User Rights Assignment', 'Advanced Audit Policy Configuration',
             'Administrative Templates (Computer)', 'Microsoft Defender Antivirus',
             'Virtualization Based Security / Credential Guard', 'Internet Explorer 11', 'Administrative Templates (User)']
@@ -58,6 +70,7 @@ PRIV = {
     'SeManageVolumePrivilege': 'Perform volume maintenance tasks', 'SeProfileSingleProcessPrivilege': 'Profile single process',
     'SeRestorePrivilege': 'Restore files and directories', 'SeTakeOwnershipPrivilege': 'Take ownership of files or other objects',
     'SeIncreaseBasePriorityPrivilege': 'Increase scheduling priority', 'SeAuditPrivilege': 'Generate security audits',
+    'SeDenyInteractiveLogonRight': 'Deny log on locally', 'SeCreateSymbolicLinkPrivilege': 'Create symbolic links',
 }
 SIDN = {'S-1-5-32-544': 'Administrators', 'S-1-5-32-546': 'Guests', 'S-1-5-32-555': 'Remote Desktop Users',
         'S-1-5-11': 'Authenticated Users', 'S-1-5-19': 'LOCAL SERVICE', 'S-1-5-20': 'NETWORK SERVICE', 'S-1-5-6': 'SERVICE',
@@ -67,16 +80,27 @@ AUD = {0: 'No Auditing', 1: 'Success', 2: 'Failure', 3: 'Success and Failure'}
 # ---------- policy names from the baseline workbook ----------
 wb = openpyxl.load_workbook(xlsx, read_only=True)
 names = {}  # (hive, key, value) lower -> (policy path, policy name)
-for sheet, hive in (('Computer', 'HKLM'), ('User', 'HKCU')):
-    for r in wb[sheet].iter_rows(min_row=2, values_only=True):
-        for line in str(r[5] or '').splitlines():
+# Column positions differ between baseline workbooks: locate them from the header row.
+def cols(ws):
+    h = [str(x or '').strip() for x in next(ws.iter_rows(max_row=1, values_only=True))]
+    pc = h.index('Policy Path') if 'Policy Path' in h else None
+    nc = next((h.index(x) for x in ('Policy Setting Name', 'Policy Name') if x in h), None)
+    rc = next((h.index(x) for x in ('Registry Information', 'Registry Settings') if x in h), None)
+    return pc, nc, rc
+for ws in wb.worksheets:
+    pc, nc, rc = cols(ws)
+    if None in (pc, nc, rc): continue
+    for r in ws.iter_rows(min_row=2, values_only=True):
+        if len(r) <= max(pc, nc, rc): continue
+        reg = str(r[rc] or '')
+        for line in reg.splitlines():
             m = re.match(r'^(HKLM|HKCU)\\(.+)!(.+)$', line.strip())
             if m:
-                names[(m.group(1), m.group(2).lower(), m.group(3).lower())] = (r[0], r[1])
-for r in wb['Security Template'].iter_rows(min_row=2, values_only=True):
-    m = re.match(r'^(?:MACHINE\\)?(.+)\\([^\\]+)$', str(r[6] or '').strip())
-    if m and r[0] == 'Security Options':
-        names[('HKLM', m.group(1).lower(), m.group(2).lower())] = ('Local Policies\\Security Options', r[1])
+                names[(m.group(1), m.group(2).lower(), m.group(3).lower())] = (r[pc], r[nc])
+        if ws.title == 'Security Template' and r[pc] and 'Security Options' in str(r[pc]):
+            m = re.match(r'^(?:MACHINE\\)?(.+)\\([^\\]+)$', reg.strip())
+            if m:
+                names[('HKLM', m.group(1).lower(), m.group(2).lower())] = ('Local Policies\\Security Options', r[nc])
 
 # ---------- GPO backups ----------
 def gpo_dirs():
