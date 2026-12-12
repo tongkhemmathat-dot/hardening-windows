@@ -32,6 +32,13 @@
 
    ระบบจะเก็บรายงาน HTML/CSV ไว้ที่ Scripts\AuditReports
 
+เพิ่มเติม (ไม่บังคับ): ตั้งค่า TLS / Cipher ด้วย IIS Crypto
+   1. ดาวน์โหลด IIS Crypto จาก https://www.nartac.com/Products/IISCrypto/Download
+   2. รันด้วยสิทธิ์ Administrator หลังข้อ 3 แล้วกด Backup เก็บค่าเดิมไว้ก่อน
+   3. เลือก Template "Best Practices" แล้ว Apply จากนั้น restart และรันข้อ 5 อีกครั้ง
+   - ค่า SCHANNEL ที่ IIS Crypto ตั้งจะทับค่าของ script ถ้าต่างกัน ข้อ EXC.3 / EXC.4 ในรายงานจะขึ้น Fail
+   - Rollback-Baseline.ps1 คืนค่าของ IIS Crypto ได้ไม่หมด ให้คืนด้วยไฟล์ Backup ของ IIS Crypto
+
 ถ้าต้องคืนค่าเดิม
    .\Rollback-Baseline.ps1 -BackupPath "C:\Baseline_Rollback\<ชื่อโฟลเดอร์จากข้อ 2>"
    แล้ว restart
