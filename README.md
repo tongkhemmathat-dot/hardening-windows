@@ -44,6 +44,21 @@ Restart-Computer
 
 คืนค่าเดิม: `.\Rollback-Baseline.ps1 -BackupPath "C:\Baseline_Rollback\<ชื่อโฟลเดอร์>"` แล้ว restart
 
+## 2.1 เพิ่มเติม: ตั้งค่า TLS / Cipher ด้วย IIS Crypto
+
+ใช้ปรับ Protocol, Cipher, Hash, Key Exchange และลำดับ Cipher Suite ให้ละเอียดกว่าที่ script ทำ
+
+1. ดาวน์โหลด IIS Crypto (GUI หรือ CLI) จาก https://www.nartac.com/Products/IISCrypto/Download
+2. รันหลัง `Apply-Exceptions.ps1` ด้วยสิทธิ์ Administrator
+3. กด **Backup** (หรือ `IISCryptoCli.exe /backup <file>.reg`) เก็บค่าเดิมไว้ก่อน
+4. เลือก Template **Best Practices** (หรือ `IISCryptoCli.exe /template best`) แล้ว **Apply**
+5. Restart เครื่อง แล้วรัน `.\Audit-Baseline.ps1 -Open` อีกครั้ง
+
+ข้อควรระวัง
+- ค่าที่ IIS Crypto ตั้งจะทับค่า SCHANNEL ของ `Apply-Exceptions.ps1` ถ้าตั้งต่างกัน ข้อ `EXC.3` / `EXC.4` ในรายงานจะขึ้น Fail ให้ตรวจว่าเป็นค่าที่ต้องการ
+- `Rollback-Baseline.ps1` คืนค่าได้เฉพาะ SCHANNEL ที่ script ตั้งเอง ค่าอื่นของ IIS Crypto (Cipher Suite order, Hash, Key Exchange) ให้คืนด้วยไฟล์ Backup ของ IIS Crypto
+- ทดสอบระบบงานหลังปิด Protocol / Cipher เก่า เพราะ Client หรือ Agent รุ่นเก่าอาจเชื่อมต่อไม่ได้
+
 ## 3. ข้อยกเว้น (`Apply-Exceptions.ps1`)
 
 ค่าอยู่ใน `Scripts\ConfigFiles\DeltaForExceptions.*` (ทั้งสองชุดเหมือนกัน) แก้ได้ตามนโยบายขององค์กร
